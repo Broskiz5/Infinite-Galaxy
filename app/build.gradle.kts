@@ -5,7 +5,12 @@ plugins {
 
 android {
     namespace = "com.infinitegalaxy"
-    compileSdk = 36
+
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.infinitegalaxy"
