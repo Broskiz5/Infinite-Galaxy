@@ -1,0 +1,8 @@
+INFINITE GALAXY 0.3.0-alpha1
+
+Preparación de integración nativa: fuente melonDS, CMake y puente JNI de prueba.
+Todavía no implementa carga/ejecución de ROM, renderizado, audio ni controles.
+No incluye BIOS, firmware ni juegos. No cambia la versión de la app instalada.
+
+Conservar avisos y licencias de melonDS (GPL-3.0) y Oboe (Apache-2.0), publicar
+modificaciones y revisar requisitos de distribución antes de cualquier release.

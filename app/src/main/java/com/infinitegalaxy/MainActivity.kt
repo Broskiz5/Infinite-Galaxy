@@ -76,7 +76,7 @@ fun InfiniteGalaxyApp() {
         }
     }
     var selectedTab by remember { mutableIntStateOf(0) }
-    var showEngineInfo by remember { mutableStateOf(false) }
+    var selectedGame by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val romPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -113,24 +113,38 @@ fun InfiniteGalaxyApp() {
         Scaffold(
             containerColor = GalaxyBackground,
             bottomBar = {
-                NavigationBar(containerColor = Color(0xFF141120)) {
-                    val tabs = listOf("Inicio", "Juegos", "Favoritos", "Ajustes")
-                    val icons = listOf("✧", "▣", "★", "⚙")
-                    tabs.forEachIndexed { index, label ->
-                        NavigationBarItem(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            icon = { Text(icons[index], fontSize = 20.sp) },
-                            label = { Text(label) }
-                        )
+                if (selectedGame == null) {
+                    NavigationBar(containerColor = Color(0xFF141120)) {
+                        val tabs = listOf("Inicio", "Juegos", "Favoritos", "Ajustes")
+                        val icons = listOf("✧", "▣", "★", "⚙")
+                        tabs.forEachIndexed { index, label ->
+                            NavigationBarItem(
+                                selected = selectedTab == index,
+                                onClick = { selectedTab = index },
+                                icon = { Text(icons[index], fontSize = 20.sp) },
+                                label = { Text(label) }
+                            )
+                        }
                     }
                 }
             }
         ) { padding ->
             Column(
-                modifier = Modifier.fillMaxSize().background(GalaxyBackground)
-                    .padding(padding).padding(horizontal = 18.dp, vertical = 16.dp)
+                modifier = if (selectedGame == null) {
+                    Modifier.fillMaxSize().background(GalaxyBackground)
+                        .padding(padding).padding(horizontal = 18.dp, vertical = 16.dp)
+                } else {
+                    Modifier.fillMaxSize().background(GalaxyBackground)
+                }
             ) {
+                if (selectedGame != null) {
+                    val game = selectedGame!!
+                    EmulatorScreen(
+                        uri = game.first,
+                        gameName = game.second,
+                        onExit = { selectedGame = null }
+                    )
+                } else {
                 when (selectedTab) {
                     0 -> HomeScreen(onOpenLibrary = { selectedTab = 1 })
                     1 -> LibraryScreen(
@@ -141,7 +155,10 @@ fun InfiniteGalaxyApp() {
                             if (uri in favorites) favorites.remove(uri) else favorites.add(uri)
                             prefs.edit().putStringSet("favorite_uris", favorites.toSet()).apply()
                         },
-                        onTryGame = { showEngineInfo = true },
+                        onTryGame = { rawUri ->
+                            val gameUri = Uri.parse(rawUri)
+                            selectedGame = rawUri to queryDisplayName(context, gameUri)
+                        },
                         onRemove = { uri ->
                             games.remove(uri)
                             favorites.remove(uri)
@@ -159,7 +176,10 @@ fun InfiniteGalaxyApp() {
                             favorites.remove(uri)
                             prefs.edit().putStringSet("favorite_uris", favorites.toSet()).apply()
                         },
-                        onTryGame = { showEngineInfo = true },
+                        onTryGame = { rawUri ->
+                            val gameUri = Uri.parse(rawUri)
+                            selectedGame = rawUri to queryDisplayName(context, gameUri)
+                        },
                         onRemove = { uri ->
                             games.remove(uri)
                             favorites.remove(uri)
@@ -170,22 +190,9 @@ fun InfiniteGalaxyApp() {
                     )
                     else -> SettingsScreen(gameCount = games.size)
                 }
+                }
             }
         }
-    }
-
-    if (showEngineInfo) {
-        AlertDialog(
-            onDismissRequest = { showEngineInfo = false },
-            title = { Text("Motor Nintendo DS") },
-            text = {
-                Text("Tu archivo ya está guardado en la biblioteca. El núcleo de emulación NDS todavía está en desarrollo, así que esta versión aún no puede ejecutar el juego. No borra ni modifica tu archivo.")
-            },
-            confirmButton = {
-                TextButton(onClick = { showEngineInfo = false }) { Text("Entendido") }
-            },
-            containerColor = GalaxySurface
-        )
     }
 }
 

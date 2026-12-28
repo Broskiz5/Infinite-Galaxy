@@ -21,6 +21,10 @@ object NativeBridge {
 
     external fun nativeRunFrame(pixels: IntArray): Boolean
 
+    external fun nativeSetKey(key: Int, pressed: Boolean)
+
+    external fun nativeTouchScreen(x: Int, y: Int, pressed: Boolean)
+
     external fun nativePause()
 
     external fun nativeResume()

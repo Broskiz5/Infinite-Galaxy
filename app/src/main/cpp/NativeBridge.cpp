@@ -2,7 +2,9 @@
 #include <android/asset_manager_jni.h>
 
 #include "MelonDS.h"
+#include "InputAndroid.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -267,6 +269,53 @@ Java_com_infinitegalaxy_NativeBridge_nativeResume(
 
     if (gInitialized && gLoaded) {
         MelonDSAndroid::resume();
+    }
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_infinitegalaxy_NativeBridge_nativeSetKey(
+    JNIEnv*,
+    jobject,
+    jint key,
+    jboolean pressed
+) {
+    if (key < 0 || key > 11) return;
+
+    std::lock_guard<std::mutex> lock(gMutex);
+
+    if (!gInitialized || !gLoaded) return;
+
+    if (pressed) {
+        MelonDSAndroid::pressKey(static_cast<u32>(key));
+    } else {
+        MelonDSAndroid::releaseKey(static_cast<u32>(key));
+    }
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_infinitegalaxy_NativeBridge_nativeTouchScreen(
+    JNIEnv*,
+    jobject,
+    jint x,
+    jint y,
+    jboolean pressed
+) {
+    std::lock_guard<std::mutex> lock(gMutex);
+
+    if (!gInitialized || !gLoaded) return;
+
+    if (pressed) {
+        const jint safeX = std::max(0, std::min(255, x));
+        const jint safeY = std::max(0, std::min(191, y));
+
+        MelonDSAndroid::touchScreen(
+            static_cast<u16>(safeX),
+            static_cast<u16>(safeY)
+        );
+    } else {
+        MelonDSAndroid::releaseScreen();
     }
 }
 

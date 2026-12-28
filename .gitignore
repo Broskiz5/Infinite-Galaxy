@@ -9,3 +9,11 @@ local.properties
 captures/
 *.apk
 *.aab
+
+# Núcleo descargado automáticamente por GitHub Actions
+app/src/main/cpp/melonDS-core/
+
+# Copias locales y respaldos
+backups/
+*.backup
+*.backup2
