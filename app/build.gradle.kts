@@ -7,6 +7,7 @@ val releaseStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
 
 android {
     namespace = "com.infinitegalaxy"
+    ndkVersion = "27.2.12479018"
 
     compileSdk {
         version = release(37) {
@@ -20,6 +21,14 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.2.0"
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_STL=c++_shared")
+            }
+        }
     }
 
     signingConfigs {
@@ -38,6 +47,13 @@ android {
             if (!releaseStorePath.isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
             }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
         }
     }
 

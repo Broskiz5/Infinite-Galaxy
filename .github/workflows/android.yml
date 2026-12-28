@@ -16,6 +16,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Checkout melonDS core
+        uses: actions/checkout@v4
+        with:
+          repository: android-dualscreen-emu/melonDS-android-lib
+          ref: 159c113545484fc38c0d74c7f8d066a626093911
+          path: app/src/main/cpp/melonDS-core
+          submodules: recursive
+          fetch-depth: 1
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -25,8 +34,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android API 37.1
-        run: sdkmanager "platforms;android-37.1"
+      - name: Install Android SDK and native tools
+        run: |
+          sdkmanager "platforms;android-37.1" \
+            "cmake;3.22.1" \
+            "ndk;27.2.12479018"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

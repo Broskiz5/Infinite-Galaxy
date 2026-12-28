@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(InfiniteGalaxyNative LANGUAGES C CXX)
+
+set(ENABLE_JIT OFF CACHE BOOL "Disable JIT for initial Android integration" FORCE)
+set(ENABLE_LTO OFF CACHE BOOL "Disable LTO for initial Android integration" FORCE)
+set(BUILD_QT_SDL OFF CACHE BOOL "Disable desktop frontends" FORCE)
+set(ENABLE_OGLRENDERER OFF CACHE BOOL "Disable optional core OpenGL renderer" FORCE)
+
+add_subdirectory(melonDS-core)
+add_library(infinitegalaxy-jni SHARED NativeBridge.cpp)
+find_library(android-lib android)
+find_library(log-lib log)
+target_compile_features(infinitegalaxy-jni PRIVATE cxx_std_17)
+target_include_directories(infinitegalaxy-jni PRIVATE melonDS-core/src melonDS-core/src/android)
+target_link_libraries(infinitegalaxy-jni PRIVATE melonDS-lib ${android-lib} ${log-lib})
