@@ -40,16 +40,25 @@ jobs:
             "cmake;3.22.1" \
             "ndk;27.2.12479018"
 
-      - name: Exclude unused Oboe test wrapper
+      - name: Exclude unused Oboe test wrappers
         run: |
-          WRAPPER="app/src/main/cpp/melonDS-core/src/android/oboe/apps/OboeTester/gradle/wrapper/gradle-wrapper.jar"
-          EXPECTED="e2b82129ab64751fd40437007bd2f7f2afb3c6e41a9198e628650b22d5824a14"
-          if [ -f "$WRAPPER" ]; then
-            ACTUAL="$(sha256sum "$WRAPPER" | cut -d ' ' -f1)"
-            test "$ACTUAL" = "$EXPECTED" || exit 1
-            rm "$WRAPPER"
-            echo "Wrapper antiguo excluido del entorno de compilación."
-          fi
+          set -euo pipefail
+          OBOE="app/src/main/cpp/melonDS-core/src/android/oboe"
+          declare -A EXPECTED=(
+            ["381dff8aa434499aa93bc25572b049c8c586a67faff2c02f375e4f23e17e49de"]=1
+            ["e2b82129ab64751fd40437007bd2f7f2afb3c6e41a9198e628650b22d5824a14"]=1
+            ["16caeaf66d57a0d1d2087fef6a97efa62de8da69afa5b908f40db35afc4342da"]=1
+          )
+          while IFS= read -r -d '' file; do
+            hash="$(sha256sum "$file" | cut -d ' ' -f1)"
+            if [[ -z "${EXPECTED[$hash]+x}" ]]; then
+              echo "ERROR: wrapper desconocido: $file"
+              exit 1
+            fi
+            rm "$file"
+            echo "Excluido: $file"
+          done < <(find "$OBOE" -type f -name gradle-wrapper.jar -print0)
+          echo "Wrappers de prueba de Oboe revisados."
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
