@@ -40,6 +40,17 @@ jobs:
             "cmake;3.22.1" \
             "ndk;27.2.12479018"
 
+      - name: Exclude unused Oboe test wrapper
+        run: |
+          WRAPPER="app/src/main/cpp/melonDS-core/src/android/oboe/apps/OboeTester/gradle/wrapper/gradle-wrapper.jar"
+          EXPECTED="e2b82129ab64751fd40437007bd2f7f2afb3c6e41a9198e628650b22d5824a14"
+          if [ -f "$WRAPPER" ]; then
+            ACTUAL="$(sha256sum "$WRAPPER" | cut -d ' ' -f1)"
+            test "$ACTUAL" = "$EXPECTED" || exit 1
+            rm "$WRAPPER"
+            echo "Wrapper antiguo excluido del entorno de compilación."
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
